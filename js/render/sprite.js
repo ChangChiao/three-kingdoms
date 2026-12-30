@@ -3,15 +3,26 @@
 
 export const SIZE = 36;
 const INK = '#33203b';
-const STEEL = '#e4edf5', WOOD = '#9a5b34', GOLD = '#f2c14e';
+const STEEL = '#e4edf5',
+  WOOD = '#9a5b34',
+  GOLD = '#f2c14e';
 
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16);
-  return '#' + [n >> 16, (n >> 8) & 255, n & 255]
-    .map(v => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    [n >> 16, (n >> 8) & 255, n & 255]
+      .map(v =>
+        Math.max(0, Math.min(255, Math.round(v * k)))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
 }
 
 // p(x, y, w, h, color) 畫一塊實心矩形；頭部中心線在 x = 15 與 16 之間
+// prettier-ignore
 const HATS = {
   topknot(p, l) { p(14, 1, 4, 4, l.hair); p(14, 4, 4, 1, l.trim); },
   crown(p, l) { p(14, 1, 4, 3, l.hair); p(12, 3, 8, 2, '#f2c14e'); p(15, 2, 2, 2, '#e2574c'); p(10, 3, 2, 1, '#f2c14e'); p(20, 3, 2, 1, '#f2c14e'); },
@@ -35,6 +46,7 @@ const HATS = {
   buns(p, l) { p(5, 2, 6, 6, l.hair); p(21, 2, 6, 6, l.hair); p(8, 7, 3, 1, l.robe); p(21, 7, 3, 1, l.robe); },
 };
 
+// prettier-ignore
 const BEARDS = {
   mustache(p, l) { p(12, 16, 3, 1, l.hair); p(17, 16, 3, 1, l.hair); },
   goatee(p, l) { BEARDS.mustache(p, l); p(15, 18, 2, 3, l.hair); },
@@ -45,6 +57,7 @@ const BEARDS = {
 };
 
 const pole = (p, y = 8) => p(28, y, 1, 26, WOOD);
+// prettier-ignore
 const WEAPONS = {
   sword(p) { p(28, 11, 2, 12, STEEL); p(29, 11, 1, 12, '#b4c4d6'); p(28, 10, 1, 1, STEEL); p(26, 23, 6, 1, GOLD); p(28, 24, 2, 3, WOOD); },
   twin(p) { WEAPONS.sword(p); p(2, 11, 2, 12, STEEL); p(0, 23, 6, 1, GOLD); p(2, 24, 2, 3, WOOD); },
@@ -72,63 +85,141 @@ const WEAPONS = {
 function face(p, l, blink) {
   const e = l.eye || INK;
   const eye = (x, side) => {
-    if (blink || l.eyes === 'happy') { p(x, 14, 3, 1, INK); if (l.eyes === 'happy') { p(x + 1, 13, 1, 1, INK); p(x + 1, 14, 1, 1, l.skin); } return; }
-    if (l.eyes === 'sleepy') { p(x, 13, 3, 1, INK); p(x + side, 14, 2, 1, e); return; }
-    if (l.eyes === 'wide') { p(x, 12, 3, 4, '#ffffff'); p(x + side, 13, 2, 2, e); return; }
-    p(x + side, 12, 2, 4, e); p(x + side, 12, 1, 1, '#ffffff');
+    if (blink || l.eyes === 'happy') {
+      p(x, 14, 3, 1, INK);
+      if (l.eyes === 'happy') {
+        p(x + 1, 13, 1, 1, INK);
+        p(x + 1, 14, 1, 1, l.skin);
+      }
+      return;
+    }
+    if (l.eyes === 'sleepy') {
+      p(x, 13, 3, 1, INK);
+      p(x + side, 14, 2, 1, e);
+      return;
+    }
+    if (l.eyes === 'wide') {
+      p(x, 12, 3, 4, '#ffffff');
+      p(x + side, 13, 2, 2, e);
+      return;
+    }
+    p(x + side, 12, 2, 4, e);
+    p(x + side, 12, 1, 1, '#ffffff');
   };
-  eye(10, 1); eye(19, 0);
-  if (l.eyes === 'sharp') { p(10, 10, 3, 1, l.hair); p(19, 10, 3, 1, l.hair); }
-  if (l.girl) { p(10, 12, 1, 1, INK); p(21, 12, 1, 1, INK); }
-  if (l.patch) { p(19, 12, 4, 4, INK); p(18, 11, 1, 1, INK); p(23, 11, 1, 1, INK); }
-  p(9, 16, 2, 1, '#ff9b94'); p(21, 16, 2, 1, '#ff9b94');
+  eye(10, 1);
+  eye(19, 0);
+  if (l.eyes === 'sharp') {
+    p(10, 10, 3, 1, l.hair);
+    p(19, 10, 3, 1, l.hair);
+  }
+  if (l.girl) {
+    p(10, 12, 1, 1, INK);
+    p(21, 12, 1, 1, INK);
+  }
+  if (l.patch) {
+    p(19, 12, 4, 4, INK);
+    p(18, 11, 1, 1, INK);
+    p(23, 11, 1, 1, INK);
+  }
+  p(9, 16, 2, 1, '#ff9b94');
+  p(21, 16, 2, 1, '#ff9b94');
   p(15, 17, 2, 1, l.girl ? '#d8415f' : '#8c3b3b');
 }
 
 export function pixels(look, { blink = false } = {}) {
   const l = { skin: '#ffdcb8', hair: '#33252a', ...look };
   const g = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-  const p = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < SIZE) g[j][i] = c; };
+  const p = (x, y, w, h, c) => {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < SIZE) g[j][i] = c;
+  };
   const b = l.big ? 1 : 0;
 
-  if (l.cape) { p(8 - b, 20, 16 + 2 * b, 12, l.cape); p(7 - b, 25, 18 + 2 * b, 7, l.cape); }
+  if (l.cape) {
+    p(8 - b, 20, 16 + 2 * b, 12, l.cape);
+    p(7 - b, 25, 18 + 2 * b, 7, l.cape);
+  }
   if (l.girl) p(7, 9, 18, 15, l.hair);
   if (l.weapon !== 'qin') WEAPONS[l.weapon](p);
 
   // 腳、身體、衣襟
-  p(11 - b, 31, 4, 3, '#5a3b46'); p(17 + b, 31, 4, 3, '#5a3b46');
+  p(11 - b, 31, 4, 3, '#5a3b46');
+  p(17 + b, 31, 4, 3, '#5a3b46');
   const wide = l.girl ? 2 : 0;
   p(11 - b, 19, 10 + 2 * b, 7, l.robe);
   p(10 - b - wide / 2, 26, 12 + 2 * b + wide, 6, l.robe);
-  p(19 + b, 20, 2, 12, shade(l.robe, .84));
+  p(19 + b, 20, 2, 12, shade(l.robe, 0.84));
   p(10 - b - wide / 2, 31, 12 + 2 * b + wide, 1, l.trim);
-  p(13, 19, 2, 2, l.trim); p(14, 21, 2, 2, l.trim); p(16, 20, 2, 1, l.trim); p(17, 19, 2, 1, l.trim);
-  p(11 - b, 25, 10 + 2 * b, 2, l.trim); p(15, 25, 2, 2, shade(l.trim, .7));
+  p(13, 19, 2, 2, l.trim);
+  p(14, 21, 2, 2, l.trim);
+  p(16, 20, 2, 1, l.trim);
+  p(17, 19, 2, 1, l.trim);
+  p(11 - b, 25, 10 + 2 * b, 2, l.trim);
+  p(15, 25, 2, 2, shade(l.trim, 0.7));
 
   // 手臂
   const s = l.robe;
-  p(7 - b, 20, 4, 4, s); p(5 - b, 22, 3, 3, s); p(4 - b, 24, 3, 2, l.skin);
-  p(21 + b, 20, 4, 4, shade(s, .9)); p(24, 22, 3, 3, shade(s, .9)); p(26, 23, 3, 2, l.skin);
-  if (l.bells) { p(12, 27, 2, 2, GOLD); p(18, 27, 2, 2, GOLD); p(4, 26, 2, 2, GOLD); }
+  p(7 - b, 20, 4, 4, s);
+  p(5 - b, 22, 3, 3, s);
+  p(4 - b, 24, 3, 2, l.skin);
+  p(21 + b, 20, 4, 4, shade(s, 0.9));
+  p(24, 22, 3, 3, shade(s, 0.9));
+  p(26, 23, 3, 2, l.skin);
+  if (l.bells) {
+    p(12, 27, 2, 2, GOLD);
+    p(18, 27, 2, 2, GOLD);
+    p(4, 26, 2, 2, GOLD);
+  }
 
   // 頭
-  p(8, 6, 16, 12, l.skin); p(9, 5, 14, 14, l.skin);
-  p(l.ears ? 6 : 7, 12, 2, l.ears ? 5 : 3, l.skin); p(24, 12, l.ears ? 2 : 1, l.ears ? 5 : 3, l.skin);
-  p(8, 4, 16, 5, l.hair); p(10, 3, 12, 1, l.hair); p(7, 6, 2, 6, l.hair); p(23, 6, 2, 6, l.hair);
-  p(10, 9, 3, 1, l.hair); p(18, 9, 4, 1, l.hair); p(11, 5, 4, 1, shade(l.hair, 1.5));
-  if (l.girl) { p(7, 10, 2, 11, l.hair); p(23, 10, 2, 11, l.hair); }
+  p(8, 6, 16, 12, l.skin);
+  p(9, 5, 14, 14, l.skin);
+  p(l.ears ? 6 : 7, 12, 2, l.ears ? 5 : 3, l.skin);
+  p(24, 12, l.ears ? 2 : 1, l.ears ? 5 : 3, l.skin);
+  p(8, 4, 16, 5, l.hair);
+  p(10, 3, 12, 1, l.hair);
+  p(7, 6, 2, 6, l.hair);
+  p(23, 6, 2, 6, l.hair);
+  p(10, 9, 3, 1, l.hair);
+  p(18, 9, 4, 1, l.hair);
+  p(11, 5, 4, 1, shade(l.hair, 1.5));
+  if (l.girl) {
+    p(7, 10, 2, 11, l.hair);
+    p(23, 10, 2, 11, l.hair);
+  }
   face(p, l, blink);
   if (l.beard) BEARDS[l.beard](p, l);
   HATS[l.hat](p, l);
-  if (l.weapon === 'qin') { WEAPONS.qin(p); p(9, 23, 3, 2, l.skin); p(20, 23, 3, 2, l.skin); }
+  if (l.weapon === 'qin') {
+    WEAPONS.qin(p);
+    p(9, 23, 3, 2, l.skin);
+    p(20, 23, 3, 2, l.skin);
+  }
 
   // 自動描邊
   const out = g.map(r => r.slice());
-  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
-    if (!g[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => g[y + c]?.[x + a])) out[y][x] = INK;
-  }
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++) {
+      if (
+        !g[y][x] &&
+        [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ].some(([a, c]) => g[y + c]?.[x + a])
+      )
+        out[y][x] = INK;
+    }
   return out;
 }
+
+// 造型可用值。由零件表自動產生，測試用它檢查武將資料。
+export const LOOK_OPTIONS = {
+  hat: Object.keys(HATS),
+  beard: Object.keys(BEARDS),
+  weapon: Object.keys(WEAPONS),
+  eyes: ['dot', 'sharp', 'sleepy', 'wide', 'happy'],
+};
 
 const cache = new Map();
 export function sprite(hero, blink = false) {
@@ -137,7 +228,14 @@ export function sprite(hero, blink = false) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = SIZE;
     const c = cv.getContext('2d');
-    pixels(hero.look, { blink }).forEach((r, y) => r.forEach((col, x) => { if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); } }));
+    pixels(hero.look, { blink }).forEach((r, y) =>
+      r.forEach((col, x) => {
+        if (col) {
+          c.fillStyle = col;
+          c.fillRect(x, y, 1, 1);
+        }
+      }),
+    );
     cache.set(key, cv);
   }
   return cache.get(key);
@@ -151,14 +249,28 @@ export function paint(canvas, hero, blink = false) {
 // 單獨畫出一件兵器（含描邊），畫布會裁到剛好的大小。
 export function paintArm(canvas, type) {
   const cells = new Map();
-  WEAPONS[type]((x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const a = (type === 'twin' || type === 'jis') && i > 14 ? i - 18 : i; cells.set(a + ',' + j, [a, j, c]); } }); // 雙劍靠攏
+  WEAPONS[type]((x, y, w, h, c) => {
+    for (let j = y; j < y + h; j++)
+      for (let i = x; i < x + w; i++) {
+        const a = (type === 'twin' || type === 'jis') && i > 14 ? i - 18 : i;
+        cells.set(a + ',' + j, [a, j, c]);
+      }
+  }); // 雙劍靠攏
   const all = [...cells.values()];
-  const x0 = Math.min(...all.map(a => a[0])) - 1, y0 = Math.min(...all.map(a => a[1])) - 1;
+  const x0 = Math.min(...all.map(a => a[0])) - 1,
+    y0 = Math.min(...all.map(a => a[1])) - 1;
   canvas.width = Math.max(...all.map(a => a[0])) - x0 + 2;
   canvas.height = Math.max(...all.map(a => a[1])) - y0 + 2;
   const c = canvas.getContext('2d');
   c.fillStyle = INK;
-  all.forEach(([x, y]) => { c.fillRect(x - x0 - 1, y - y0, 3, 1); c.fillRect(x - x0, y - y0 - 1, 1, 3); });
-  all.forEach(([x, y, col]) => { c.fillStyle = col; c.fillRect(x - x0, y - y0, 1, 1); });
-  canvas.style.width = canvas.width * Math.max(3, Math.min(5, Math.floor(84 / canvas.width), Math.floor(120 / canvas.height))) + 'px';
+  all.forEach(([x, y]) => {
+    c.fillRect(x - x0 - 1, y - y0, 3, 1);
+    c.fillRect(x - x0, y - y0 - 1, 1, 3);
+  });
+  all.forEach(([x, y, col]) => {
+    c.fillStyle = col;
+    c.fillRect(x - x0, y - y0, 1, 1);
+  });
+  canvas.style.width =
+    canvas.width * Math.max(3, Math.min(5, Math.floor(84 / canvas.width), Math.floor(120 / canvas.height))) + 'px';
 }

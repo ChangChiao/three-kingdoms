@@ -1,12 +1,16 @@
 // 首屏的像素城門場景。點場景中的武將會呼叫 onPick(hero)。
-import { FACTIONS } from './data.js';
-import { sprite, SIZE } from './sprite.js';
+import { FACTIONS } from '../data/factions.js';
+import { sprite, SIZE } from '../render/sprite.js';
 
 export function startScene(canvas, cast, onPick) {
   const c = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let W = 0, H = 0, spots = [], back;
+  let W = 0,
+    H = 0,
+    spots = [],
+    back;
 
+  // prettier-ignore
   function backdrop() {
     back = document.createElement('canvas');
     back.width = W; back.height = H;
@@ -45,40 +49,67 @@ export function startScene(canvas, cast, onPick) {
   }
 
   function layout() {
-    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const cw = canvas.clientWidth,
+      ch = canvas.clientHeight;
     const k = cw < 560 ? 2 : 3;
-    W = Math.ceil(cw / k); H = Math.ceil(ch / k);
-    canvas.width = W; canvas.height = H;
+    W = Math.ceil(cw / k);
+    H = Math.ceil(ch / k);
+    canvas.width = W;
+    canvas.height = H;
     const n = Math.min(cast.length, Math.floor(W / 37));
     const gap = W / n;
-    spots = cast.slice(0, n).map((h, i) => ({ h, x: Math.round(gap * i + (gap - SIZE) / 2), y: H - SIZE - 3 - (i % 2) * 6, jump: 0 }));
-    backdrop(); draw(0);
+    spots = cast
+      .slice(0, n)
+      .map((h, i) => ({ h, x: Math.round(gap * i + (gap - SIZE) / 2), y: H - SIZE - 3 - (i % 2) * 6, jump: 0 }));
+    backdrop();
+    draw(0);
   }
 
   function draw(t) {
     c.drawImage(back, 0, 0);
-    const cloud = (x, y) => { c.fillStyle = '#fff'; c.fillRect(x, y + 3, 22, 4); c.fillRect(x + 4, y, 9, 4); c.fillRect(x + 11, y + 1, 7, 3); c.fillStyle = '#dff3fa'; c.fillRect(x, y + 6, 22, 1); };
-    [[.05, 12], [.42, 26], [.68, 8]].forEach(([f, y]) => cloud(Math.round((f * W + t / 400) % (W + 30)) - 24, y));
-    [...spots].sort((a, b) => a.y - b.y).forEach(s => {
-      const i = spots.indexOf(s), step = Math.floor(t / 420 + i * .5) % 2;
-      const air = t < s.jump ? Math.round(12 * Math.sin((s.jump - t) / 400 * Math.PI)) : step;
-      c.fillStyle = '#5a9c4866'; c.fillRect(s.x + 7, s.y + 33, 18, 3);
-      c.drawImage(sprite(s.h, Math.floor(t / 180 + i * 7) % 19 === 0), s.x, s.y - air);
-    });
+    const cloud = (x, y) => {
+      c.fillStyle = '#fff';
+      c.fillRect(x, y + 3, 22, 4);
+      c.fillRect(x + 4, y, 9, 4);
+      c.fillRect(x + 11, y + 1, 7, 3);
+      c.fillStyle = '#dff3fa';
+      c.fillRect(x, y + 6, 22, 1);
+    };
+    [
+      [0.05, 12],
+      [0.42, 26],
+      [0.68, 8],
+    ].forEach(([f, y]) => cloud(Math.round((f * W + t / 400) % (W + 30)) - 24, y));
+    [...spots]
+      .sort((a, b) => a.y - b.y)
+      .forEach(s => {
+        const i = spots.indexOf(s),
+          step = Math.floor(t / 420 + i * 0.5) % 2;
+        const air = t < s.jump ? Math.round(12 * Math.sin(((s.jump - t) / 400) * Math.PI)) : step;
+        c.fillStyle = '#5a9c4866';
+        c.fillRect(s.x + 7, s.y + 33, 18, 3);
+        c.drawImage(sprite(s.h, Math.floor(t / 180 + i * 7) % 19 === 0), s.x, s.y - air);
+      });
   }
 
   let last = 0;
   function loop(t) {
-    if (back && !still.matches && t - last > 60 && !document.hidden) { last = t; draw(t); }
+    if (back && !still.matches && t - last > 60 && !document.hidden) {
+      last = t;
+      draw(t);
+    }
     requestAnimationFrame(loop);
   }
 
   const hit = e => {
     const b = canvas.getBoundingClientRect();
-    const x = (e.clientX - b.left) * W / b.width, y = (e.clientY - b.top) * H / b.height;
+    const x = ((e.clientX - b.left) * W) / b.width,
+      y = ((e.clientY - b.top) * H) / b.height;
     return spots.find(s => x > s.x + 2 && x < s.x + 32 && y > s.y && y < s.y + SIZE);
   };
-  canvas.addEventListener('pointermove', e => { canvas.style.cursor = hit(e) ? 'pointer' : ''; });
+  canvas.addEventListener('pointermove', e => {
+    canvas.style.cursor = hit(e) ? 'pointer' : '';
+  });
   canvas.addEventListener('click', e => {
     const s = hit(e);
     if (!s) return;
