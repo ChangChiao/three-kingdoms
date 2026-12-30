@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>像素三國名將錄</title>
+<meta name="claude:search" content="像素三國名將錄，收錄 98 位三國人物的可愛像素風圖鑑。可依魏、蜀、吳、魏晉、群雄篩選，搜尋、排序、隨機抽將和收藏，並對照正史與演義。另有 21 種兵器的兵器譜與人物關係圖、二十則成語典故、十二場大戰年表，並有像素中國地圖標出戰場位置與各年勢力範圍。A cute pixel-art Three Kingdoms character encyclopedia with original chibi sprites.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-proportional-tc@5.3.1/400.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <canvas id="scene" role="img" aria-label="像素風城門前站著一排三國武將，點人物可看介紹"></canvas>
+  <div class="sign"><div class="wrap">
+    <h1>像素三國名將錄</h1>
+    <p>點一位武將，看看正史和演義各怎麼說他。</p>
+    <nav aria-label="頁面段落"><a href="#heroes">武將</a><a href="#ties">關係</a><a href="#weapons">兵器</a><a href="#idioms">典故</a><a href="#wars">大戰</a><a href="#realm">勢力</a></nav>
+  </div></div>
+</header>
+
+<main>
+  <section class="wrap" id="heroes" aria-label="武將圖鑑">
+    <div class="tools">
+      <div id="tabs" role="group" aria-label="依勢力篩選"></div>
+      <div class="find">
+        <input class="field" id="search" type="search" placeholder="搜尋姓名、字、兵器" aria-label="搜尋武將">
+        <select class="field" id="sort" aria-label="排序方式">
+          <option value="no">依編號</option>
+          <option value="wu">武藝高到低</option>
+          <option value="zhi">謀略高到低</option>
+          <option value="tong">統兵高到低</option>
+          <option value="ren">人望高到低</option>
+        </select>
+        <button class="btn hot" id="draw">隨機抽將</button>
+      </div>
+    </div>
+    <ul id="grid"></ul>
+    <p id="empty" hidden></p>
+  </section>
+
+  <section class="ties" id="ties"><div class="wrap">
+    <h2>誰和誰是一家，誰和誰有仇</h2>
+    <div class="switch"><div class="pills" id="modes" role="group" aria-label="圖的範圍"></div><div class="pills" id="kinds" role="group" aria-label="顯示哪些關係"></div></div>
+    <div class="web">
+      <div id="net" class="net" tabindex="0" role="group" aria-label="人物關係圖"></div>
+      <div id="net-side" aria-live="polite"></div>
+    </div>
+  </div></section>
+
+  <section class="arms" id="weapons"><div class="wrap">
+    <h2>兵器譜，哪些真的上過戰場</h2>
+    <ul id="arms"></ul>
+  </div></section>
+
+  <section class="idioms" id="idioms"><div class="wrap">
+    <h2>二十個還在用的三國典故</h2>
+    <div class="pills" id="sources" role="group" aria-label="依出處篩選"></div>
+    <ul id="idioms-list"></ul>
+  </div></section>
+
+  <section class="war" id="wars"><div class="wrap">
+    <h2>十二場大戰，打在中國哪裡</h2>
+    <div class="atlas">
+      <div id="map" role="group" aria-label="戰場地圖，點選戰役看地點"></div>
+      <div class="where">
+        <div aria-live="polite">
+          <b class="year" id="w-year"></b>
+          <h3 id="w-name"></h3>
+          <dl><div><dt>古地名</dt><dd id="w-place"></dd></div><div><dt>今日位置</dt><dd id="w-now"></dd></div></dl>
+          <p id="w-note"></p>
+          <div class="row" id="w-who"></div>
+        </div>
+        <div class="turn"><button class="btn" id="w-prev">上一戰</button><button class="btn" id="w-next">下一戰</button></div>
+      </div>
+    </div>
+    <p class="fine">依現代海岸線與河道繪製，古代黃河下游走向不同。山脈為示意，戰場位置為約略標示。地理資料來自 Natural Earth。</p>
+    <ol id="battles"></ol>
+  </div></section>
+
+  <section class="realms" id="realm"><div class="wrap">
+    <h2>天下怎麼從一盤散沙變成三國</h2>
+    <div class="pills" id="years" role="group" aria-label="選擇年份"></div>
+    <div class="atlas">
+      <div id="realms"></div>
+      <div class="where"><div aria-live="polite"><h3 id="r-name"></h3><p id="r-text"></p><div class="row" id="r-who"></div></div><button class="btn" id="r-play">自動播放</button></div>
+    </div>
+    <p class="fine">以各郡治所推算的概略範圍，不是精確疆界。沒上色的地方是郡縣控制不到或歸屬不明，例如 263 年的交趾。底圖為現代海岸線與河道。</p>
+  </div></section>
+</main>
+
+<footer class="wrap">
+  <p>人物介紹依《三國志》及裴松之注、《後漢書》、《晉書》、《世說新語》與《三國演義》整理，並註明哪些是小說或民間故事。「魏晉」收錄魏末到晉初的人物，不代表都效忠司馬家。能力值是本圖鑑自訂的趣味評分。人物造型為原創設計，與任何遊戲作品無關。</p>
+</footer>
+
+<dialog id="sheet" aria-labelledby="s-name">
+  <div class="bar-top"><span id="s-no"></span><button class="btn" id="close" style="box-shadow:none">關閉</button></div>
+  <div id="s-scroll">
+    <div class="left">
+      <button id="s-tap" aria-label="讓武將跳一下"><canvas id="s-pic" width="36" height="36"></canvas></button>
+      <dl id="s-facts"></dl>
+    </div>
+    <div class="right">
+      <h2 id="s-name"></h2>
+      <p id="s-title"></p>
+      <ul id="s-stats"></ul>
+      <h3>正史怎麼說</h3><p id="s-history"></p>
+      <h3>演義怎麼寫</h3><p id="s-novel"></p>
+      <h3 id="s-arm"></h3><div class="armbox"><canvas id="s-armpic" aria-hidden="true"></canvas><div><p id="s-armfact"></p><p id="s-armtale"></p></div></div>
+      <h3>相關人物</h3><div class="row" id="s-ties"></div>
+      <button class="btn" id="s-graph">看他的關係圖</button>
+    </div>
+  </div>
+  <div class="bar-end"><button class="btn" id="prev">上一位</button><button class="btn" id="fav" aria-pressed="false">☆ 收藏</button><button class="btn" id="next">下一位</button></div>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

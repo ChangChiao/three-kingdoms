@@ -1,0 +1,13 @@
+{
+  "name": "pixel-sanguo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "可愛像素風三國人物圖鑑",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
