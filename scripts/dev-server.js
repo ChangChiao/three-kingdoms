@@ -1,10 +1,11 @@
 // 本機開發用靜態伺服器，只監聽 localhost。
+// 請勿移回根目錄或命名為根目錄的 server.js：Vercel 會把它當成後端執行，整站變成 404。
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.PORT) || 5173;
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 

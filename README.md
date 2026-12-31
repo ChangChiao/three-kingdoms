@@ -27,7 +27,8 @@ npm run format   # 自動排版
 ```
 index.html          頁面骨架
 css/style.css       樣式
-server.js           本機開發用靜態伺服器
+vercel.json         Vercel 部署設定（純靜態，不安裝、不建置）
+scripts/dev-server.js  本機開發用靜態伺服器，請勿移到根目錄，否則 Vercel 會把它當後端執行
 js/app.js           進入點，只負責把各段落接起來
 js/data/            純資料，改內容只動這裡
   heroes/main.js    主要武將（物件寫法）

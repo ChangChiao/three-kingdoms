@@ -5,7 +5,7 @@
   "description": "可愛像素風三國人物圖鑑",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/dev-server.js",
     "test": "node --test",
     "lint": "eslint .",
     "format": "prettier --write .",
